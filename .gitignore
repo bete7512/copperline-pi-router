@@ -1,0 +1,27 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+*.key
+
+# dependencies and build output
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
+
+# local Pi / Docker / Harbor state (curated copies go in runs/ and traces/)
+.pi/
+jobs/
+*.log
+docker-data/
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# local agent notes
+CLAUDE.local.md
+CLAUDE.md
