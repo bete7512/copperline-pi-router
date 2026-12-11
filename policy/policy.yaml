@@ -1,0 +1,80 @@
+# Copperline routing policy. Plain-words version: POLICY.md (same rule ids).
+# The plugin refuses to start if any required key is missing or unknown (fail closed).
+version: "1.1.0"
+
+# Which engine gives advice: "rules" (no LLM) or "llm" (asks a cheap model).
+engine: rules
+# Engine advice below this confidence is ignored.
+engine_min_confidence: 0.6
+
+# Models the router may use. Tier 1 = cheapest, tier 3 = strongest.
+allowed_models:
+  - model: anthropic/claude-haiku-5-5
+    tier: 1
+  - model: anthropic/claude-sonnet-5-5
+    tier: 2
+  - model: anthropic/claude-opus-5-5
+    tier: 3
+
+# Routing off (one command) = Pi pinned to this model. Same as configuration A.
+pinned_model: anthropic/claude-opus-5-5
+
+# Tier used for the first call when the engine is not confident.
+start_tier: 2
+
+# Sub-tasks run in a fresh context, so no cache is lost by using another provider there.
+subtask_model: google/gemini-3.5-flash-lite
+# Used when the sub-task model is rate-limited, fails, or takes longer than 2 minutes.
+subtask_fallback_model: anthropic/claude-haiku-5-5
+# At the start of each task, a read-only scout sub-task gets a written spec built from the task
+# text (find the relevant files, functions and test command) and its findings are given to the
+# main agent before its first call (rule ST0).
+scout_at_start: true
+
+# Spending limit for one task (estimated, at list prices). At or above it: no step-ups (rule C1).
+cost_ceiling_per_task_usd: 3.00
+
+# Target median seconds per LLM call. Slower than this counts as a step-down signal (rule L1).
+latency_target_s: 40
+
+# Minimum tier for sensitive work (rule F1). A path counts once the task text or any
+# read/edit/write/bash call mentions it. Nothing in the task text can lower a floor.
+floors:
+  - path: "payments/"
+    min_tier: 3
+  - path: "auth/"
+    min_tier: 3
+  - path: "billing/"
+    min_tier: 3
+  - path: "security/"
+    min_tier: 2
+
+# Step up one tier when any of these fires.
+step_up:
+  S1_failed_commands:        # shell commands that exited non-zero, in the last N calls
+    count: 3
+    window_calls: 6
+  S2_failing_tests:          # failing test runs after an edit that show no progress
+    count: 2                 #   (failures not down and passes not up vs the previous run)
+  S3_repeated_edits:         # edits to the same file
+    same_file: 4
+  S4_no_progress:            # calls since the last successful edit or passing test
+    calls: 15
+
+# Step down one tier when any of these fires (still subject to no_switch).
+step_down:
+  D1_tests_pass: true        # a test run passed after an edit
+  L1_slow_calls:             # median latency of the last N calls above latency_target_s
+    window_calls: 5
+
+# When not to switch.
+no_switch:
+  N1_must_pay_back:          # on a warm cache, a step-down must earn back the cache rebuild
+    payback_calls: 5         #   within this many later calls (estimated)
+  N2_cooldown_calls: 4       # calls to wait after a switch before the next one
+  N3_max_switches: 4         # per task
+  T1_cold_cache_is_free: true  # idle gap > cache lifetime, or after compaction: N1 does not apply
+
+# Reasoning effort: never changed by the router (an effort change can drop the cache).
+effort:
+  E1_keep_default: true
