@@ -1,0 +1,4 @@
+PROBE route call=0 reason=user -> claude-haiku-5-5
+PROBE route call=1 reason=continuation -> claude-sonnet-5-5
+PROBE route call=2 reason=continuation -> claude-haiku-5-5
+PROBE route call=3 reason=continuation -> claude-sonnet-5-5

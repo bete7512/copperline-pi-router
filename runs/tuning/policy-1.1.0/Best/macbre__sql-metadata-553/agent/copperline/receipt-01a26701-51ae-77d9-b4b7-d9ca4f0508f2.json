@@ -1,0 +1,31 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.1.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "macbre__sql-metadata-553__h3h7u82",
+  "llm_calls": 11,
+  "switches": 0,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-haiku-5-5": {
+      "calls": 11,
+      "usd": 0.004402,
+      "input": 24,
+      "output": 4079,
+      "cacheRead": 83923,
+      "cacheWrite": 12153
+    }
+  },
+  "cost_usd": 0.030051,
+  "cost_main_loop_usd": 0.0044,
+  "engine_usd": 0,
+  "subtask_usd_list": 0.025651,
+  "subtask_usd_paid": 0.001662,
+  "pi_reported_usd": 0.0044,
+  "cache_hit_rate": 0.8733,
+  "estimated_cost_if_pinned_usd": 0.159144,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}

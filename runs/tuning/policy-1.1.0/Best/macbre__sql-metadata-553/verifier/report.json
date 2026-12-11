@@ -1,0 +1,11 @@
+{
+  "fail_to_pass": {
+    "test/test_alter.py::test_alter_table_indices_key": "PASSED"
+  },
+  "pass_to_pass": {
+    "test/test_alter.py::test_alter_table_indices_index": "PASSED"
+  },
+  "fail_to_pass_ok": true,
+  "pass_to_pass_ok": true,
+  "resolved": true
+}

@@ -1,0 +1,31 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.0.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "tobymao__sqlglot-5233__g3Jq8vG",
+  "llm_calls": 7,
+  "switches": 0,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-haiku-5-5": {
+      "calls": 7,
+      "usd": 0.003069,
+      "input": 16,
+      "output": 2485,
+      "cacheRead": 48049,
+      "cacheWrite": 10766
+    }
+  },
+  "cost_usd": 0.00307,
+  "cost_main_loop_usd": 0.00307,
+  "engine_usd": 0,
+  "subtask_usd_list": 0,
+  "subtask_usd_paid": 0,
+  "pi_reported_usd": 0.00307,
+  "cache_hit_rate": 0.8167,
+  "estimated_cost_if_pinned_usd": 0.113153,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}

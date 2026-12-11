@@ -1,0 +1,1 @@
+PROBE setModel(claude-sonnet-5-5) after first tool -> true

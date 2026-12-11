@@ -1,0 +1,39 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.0.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "fabfuel__circuitbreaker-67__uihrxqg",
+  "llm_calls": 12,
+  "switches": 2,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-sonnet-5-5": {
+      "calls": 8,
+      "usd": 0.052778,
+      "input": 18,
+      "output": 2222,
+      "cacheRead": 35319,
+      "cacheWrite": 10796
+    },
+    "anthropic/claude-opus-5-5": {
+      "calls": 4,
+      "usd": 0.086266,
+      "input": 8,
+      "output": 1491,
+      "cacheRead": 23748,
+      "cacheWrite": 10333
+    }
+  },
+  "cost_usd": 0.139045,
+  "cost_main_loop_usd": 0.139045,
+  "engine_usd": 0,
+  "subtask_usd_list": 0,
+  "subtask_usd_paid": 0,
+  "pi_reported_usd": 0.139045,
+  "cache_hit_rate": 0.7363,
+  "estimated_cost_if_pinned_usd": 0.142135,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}
