@@ -23,7 +23,10 @@ SECRET = re.compile(r"sk-ant-[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|AIza[0-
 
 
 def task_of(trial: Path) -> str:
-    return trial.name.rsplit("__", 1)[0]
+    # Harbor shortens trial folder names (nesquena__hermes-webui-330_inter__4dr3oeQ), so take the
+    # full task name from result.json and fall back to the folder name only if it is missing.
+    tid = json.loads((trial / "result.json").read_text()).get("task_id") or {}
+    return tid.get("name") or trial.name.rsplit("__", 1)[0]
 
 
 def scrub(text: str) -> str:

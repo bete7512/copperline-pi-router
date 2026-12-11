@@ -5,6 +5,7 @@
 # B    = Pi 1.8.0 pinned to the cheapest model (claude-haiku-5-5), no plugin
 # Best = Pi 1.8.0 + Copperline router plugin (policy/policy.yaml)
 # <ids-file>: one task id per line (e.g. fabfuel__circuitbreaker-67); '#' lines ignored.
+#   HELDOUT.md works as is: on a line like "id: https://...", only the id is used.
 # Env: N (concurrent trials, default 2), HARBOR (default .venv/bin/harbor).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,7 +25,7 @@ esac
 
 INCLUDE=()
 while read -r id; do
-	id=${id%%#*}; id=$(echo "$id" | xargs)
+	id=${id%%#*}; id=$(echo "$id" | xargs); id=${id%%[: ]*}
 	[ -n "$id" ] && { [[ "$id" == */* ]] || id="swe-rebench/$id"; INCLUDE+=(-i "$id"); }
 done < "$IDS"
 [ ${#INCLUDE[@]} -gt 0 ] || { echo "no task ids in $IDS" >&2; exit 2; }
