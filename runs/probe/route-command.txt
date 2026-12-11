@@ -1,0 +1,16 @@
+# /route and /route off in a live Pi 1.8.0 session (RPC mode), 2026-12-11 ~21:40 UTC
+# Task: fix calc2.py (mul returned a + b). Same process: prompt, then '/route', then '/route off'.
+# Each NOTIFY is what Pi shows the engineer (extension_ui_request notify).
+
+NOTIFY:
+Copperline receipt: 3 calls, $0.006318, cache hit 94%, 0 switches; pinned to anthropic/claude-opus-5-5 est. $0.021787 (estimate)
+
+NOTIFY:
+#0 anthropic/claude-haiku-5-5: first call: the engine was confident about the tier [START_engine]. Est. $0.000534. Actual: $0.000114.
+#1 anthropic/claude-haiku-5-5: nothing suggested a change [STAY_no_signal]. Est. $0.000196. Actual: $0.000097.
+#2 anthropic/claude-haiku-5-5: nothing suggested a change [STAY_no_signal]. Est. $0.000164. Actual: $0.000075.
+So far: $0.006318, cache hit 0.9405, 0 switches. Routing is ON; '/route off' pins anthropic/claude-opus-5-5.
+
+NOTIFY:
+Routing OFF: Pi is pinned to anthropic/claude-opus-5-5. '/route on' to resume.
+

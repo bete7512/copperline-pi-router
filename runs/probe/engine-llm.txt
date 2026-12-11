@@ -1,0 +1,7 @@
+# Engine swap check, 2026-12-11 ~21:50 UTC. The policy used is policy/policy.yaml with one line changed:
+#   engine: rules  ->  engine: llm   (diff below; every other rule identical)
+6c6
+< engine: rules
+---
+> engine: llm
+# Task: fix calc3.py (sub returned b - a). Decision records: engine-llm.decisions.jsonl
