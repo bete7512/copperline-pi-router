@@ -4,8 +4,7 @@ The plugin registers one virtual model, `copperline/router`. Pi 1.8.0 calls its 
 **every** LLM request (`plugin/index.ts`). Each call goes through the same steps:
 
 1. **Signals** (`src/signals.ts`): failed commands, test runs (with failed/passed counts), edits per
-   file, calls without progress and call latency, read from Pi's tool events. Only events after the
-   last switch count, so one piece of evidence cannot fire twice.
+   file, calls without progress and latency, from Pi's tool events since the last switch.
 2. **Engine advice** (`src/engines/`): a tier, a confidence and a reason.
 3. **Policy** (`src/decide.ts`, rules in `POLICY.md`): triggers, then guards, then the floor **last**.
 4. **Record**: one JSONL decision record with the engine's input and output, the rule, the stay and
@@ -32,9 +31,8 @@ floor, and cannot bypass the cost ceiling or the no-switch rules.
 | Sub-task | `subtask` tool (ST1) and the start-of-task scout (ST0), `src/subtask.ts` | A new `pi --print` process with **only a written spec** (goal, what is known, files, when it is done). No history. Tools `read, grep, find, ls` only. Gemini 3.5 Flash-Lite, falling back to Haiku. |
 | Effort | E1 | Pi's thinking level passes through unchanged. Switching model is the only lever, so each switch is priced. |
 
-A sub-task's answer comes back as one tool result (ST1) or one message before the first call (ST0).
-That is the only text the plugin adds to the conversation, and it is appended, never put in front, so
-the cached prefix stays valid.
+A sub-task's answer comes back as one tool result (ST1) or one message before the first call (ST0). The
+plugin adds nothing else to the conversation, and never in front of it, so the cached prefix stays valid.
 
 ## The switch-cost model (`src/estimator.ts`)
 
@@ -47,37 +45,46 @@ its last call and the tokens it cached. A model's cache is **warm** when its las
 - `extra = switch - stay`. One later warm call on each model costs `P x cache_read + growth x cache_write + O x output`, and `saving` is the difference between them.
 - **payback** = `ceil(extra / saving)` later calls, or never.
 
-Example from the brief: a 60k prefix, staying warm vs switching to a model at 1/5 of the price:
-stay = 60k x 0.05 = 3,000 units, switch = 60k x 0.25 = 15,000 units (test 1 in `plugin/test/`).
-A step **down** on a warm cache is blocked unless it pays back within 5 calls (N1). The same step
-down is allowed once the cache has gone cold anyway (T1). A step **up** is never blocked for cost
-reasons below the task ceiling (C1). Haiku's prices go up 5x above 100k prompt tokens, and the
-estimator uses the right tier.
+**When a switch pays**, from this code with a warm cache, 400 output and 1,500 new tokens per call:
+
+| Switch | 5k prompt | 15k | 30k | 60k |
+|---|---|---|---|---|
+| Opus to Sonnet: calls to pay back | 1 | 3 | 6 | 10 |
+| Sonnet or Opus to Haiku | at once | at once | at once | at once |
+| Haiku to Sonnet: extra cost, never earned back | $0.016 | $0.041 | $0.078 | $0.153 |
+
+Haiku is so cheap that a cold call on it costs less than one more warm call on Sonnet or Opus. (The
+router itself moves one tier at a time.) N1 therefore matters only for Opus to Sonnet, where it blocks the step unless it pays
+back within 5 calls. T1 allows it once the cache is cold. A step up never saves money: it buys a
+stronger model, limited by the task ceiling (C1). Haiku costs 5x more above 100k prompt tokens, and
+the estimator uses the right price.
 
 `P` is estimated before the call: for the first call, the characters of the request JSON divided by
 2.5; after that, the last reported prompt plus the new characters divided by 3.0, plus 50. Both ratios
-were measured on our first runs. `O` and `growth` are running averages, updated after every call.
-Each record stores the estimate next to the reported usage, as `estimate_error_usd` and
-`estimate_error_prompt_tokens`.
+were measured on our first runs. `O` and `growth` are running averages. In the held-out runs the one switch was
+estimated at $0.0838 and cost $0.0769. Later calls were under-estimated by 18%, and first calls were
+over-estimated, mainly because other sessions had already cached the same prefix (`FAILURES.md`).
 
 ## What a switch loses
 
-- **Per-call switch (same provider):** the new model's prompt cache. The whole prefix is billed at
-  `cache_write` once. The old model's cache stays warm for 300 s, so switching back soon is cheap.
-  This is measured in `runs/probe/route.session.jsonl`: Haiku went from 2,333 tokens written to 2,333
-  read when the router returned to it. Nothing in the conversation is dropped.
+- **Per-call switch:** two things.
+  - *The cache.* The new model starts cold and the whole prefix is written once. The old model's cache
+    stays warm for 300 s (`runs/probe/route.session.jsonl`: Haiku read its 2,333 tokens again on return).
+  - *The old model's thinking.* Pi removes thinking blocks written by another model
+    (`transform-messages.js` in Pi 1.8.0). Messages, tool calls and tool results stay. At the held-out
+    switch (hermes-webui, call 19) the prompt fell from 31,084 to 27,681 tokens. The estimator does
+    not model this, so it over-estimated that prompt by 3,476 tokens.
 - **Sub-task (another provider):** everything except the spec. The helper never sees the history,
-  tool outputs or the parent's reasoning. That is why sub-tasks get a written spec and why the parent
-  gets only short findings back.
+  tool outputs or the parent's reasoning. The parent gets only short findings back.
 
 ## Compaction
 
 Pi compacts when the context reaches the window minus 16,384 tokens. All pool models have a 1M-token
-window, so this is rare on SWE-rebench tasks. On `session_compact` the plugin treats compaction as a
-**cache reset**: every model is marked cold (`resetAll`) and a `compaction` record is written. The
-next stay and switch estimates therefore both pay a full cache write, and the cost of a switch drops
-to the price difference alone. Router state (switch count, last switch, floor) is kept on the session
-branch by Pi, so it survives compaction.
+window and no run reached it, so this path is shown only by a unit test. The plugin treats compaction
+as a **cache reset**: on `session_compact` every model is marked cold (`resetAll`) and a `compaction`
+record is written. The next stay and switch estimates then both pay a full cache write, so N1 no longer
+blocks a step down (T1). Pi keeps the router state (switch count, last switch, floor) on the session
+branch, so it survives compaction.
 
 ## Does a model change take effect at the next LLM call?
 
@@ -90,7 +97,5 @@ the session log (`runs/probe/`):
 | `route()` alternates every request, including continuations within one turn | Haiku, Sonnet, Haiku, Sonnet |
 | `pi.setModel(Sonnet)` after the first tool call | Haiku, Sonnet, Sonnet, Sonnet |
 
-The `setmodel` probe's first Sonnet call **read** 2,220 cached tokens. That cache was written by the
-`route` probe, which ran as a separate process minutes earlier. The provider's cache is shared by
-every session that sends the same prefix, while the plugin's tracker sees only its own session, so
-it can overestimate the cost of a switch. This is listed in `KNOWN_GAPS.md`.
+The first Sonnet call in the `setmodel` probe read 2,220 tokens that the `route` probe, a separate
+process, had cached. The plugin tracks only its own session, so it can over-estimate a switch.

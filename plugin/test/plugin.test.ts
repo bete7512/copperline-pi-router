@@ -194,3 +194,41 @@ test("policy file declares the scout switch (ST0) and the loader rejects it miss
 	assert.equal(policy.scout_at_start, true);
 	assert.throws(() => parsePolicy(policyText.replace(/scout_at_start: true\n/, ""), parse), /missing key scout_at_start/);
 });
+
+// Rules that had no test of their own. Added after the held-out runs; the plugin code is unchanged.
+const sig = (over: object) => ({ ...features(newSignals(), 6, 5, ""), call: 10, ...over });
+
+test("S1 counts any non-zero exit code, even a grep with no match (the held-out false alarm)", () => {
+	const s = newSignals();
+	for (const [call, command] of [[14, "ls /tmp/*.log"], [16, "grep -n nothing conftest.py"], [18, "pkill -f server.py"]] as const) {
+		s.calls = call;
+		onTool(s, { tool: "bash", args: { command }, output: "Command exited with code 1", isError: true });
+	}
+	s.calls = 19;
+	const d = decide(input({ current: HAIKU, features: features(s, 6, 5, "") }));
+	assert.equal(d.rule, "S1_failed_commands");
+	assert.equal(d.model, SONNET);
+});
+
+test("S3, S4 and confident engine advice (E_UP) step up one tier", () => {
+	assert.equal(decide(input({ features: sig({ maxEditsSameFile: 4 }) })).rule, "S3_repeated_edits");
+	assert.equal(decide(input({ features: sig({ callsSinceProgress: 15 }) })).rule, "S4_no_progress");
+	const advice = { tier: 3, effort: "default" as const, confidence: 0.9, reason: "hard", costUsd: 0 };
+	const up = decide(input({ current: HAIKU, features: sig({}), advice }));
+	assert.equal(up.rule, "E_UP_engine");
+	assert.equal(up.model, SONNET);
+	assert.equal(decide(input({ current: HAIKU, features: sig({}), advice: { ...advice, confidence: 0.59 } })).rule, "STAY_no_signal");
+});
+
+test("L1 and confident engine advice (E_DOWN) step down; N3 stops switching at the limit", () => {
+	const warm = { [SONNET]: { cachedTokens: 38_500, lastCallAt: 999_000 } };
+	const slow = sig({ latencySamples: 5, medianLatencyS: 41 });
+	assert.equal(decide(input({ tracker: warm, features: slow })).rule, "L1_slow_calls");
+	const advice = { tier: 1, effort: "default" as const, confidence: 0.9, reason: "easy", costUsd: 0 };
+	const down = decide(input({ tracker: warm, features: sig({}), advice }));
+	assert.equal(down.rule, "E_DOWN_engine");
+	assert.equal(down.model, HAIKU);
+	const capped = decide(input({ tracker: warm, features: slow, state: { switches: 4, lastSwitchCall: 1, floorTier: 0 } }));
+	assert.equal(capped.blockedBy, "N3_max_switches");
+	assert.equal(capped.model, SONNET);
+});

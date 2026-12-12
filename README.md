@@ -30,15 +30,15 @@ routing on. In a session:
 - `/route off` pins the strongest model and stops routing; `/route on` resumes.
 - `COPPERLINE_ROUTING=off` does the same for a whole run.
 
-`make test` runs the 19 unit tests inside the same image.
+`make test` runs the 22 unit tests inside the same image.
 
 ## Run a configuration through Harbor (one command)
 
 ```bash
 make harbor                                            # once: Harbor 0.28.0 into ./.venv
-scripts/run_config.sh Best ids.txt heldout-Best        # A, B or Best; one task id per line
+scripts/run_config.sh Best HELDOUT.md heldout-Best     # A, B or Best; any file with one task id per line
 python3 scripts/collect.py jobs/heldout-Best Best      # copy run files into runs/ and traces/
-python3 scripts/results.py --heldout HELDOUT.md        # the RESULTS.md table, from runs/ only
+python3 scripts/results.py                             # the tables in RESULTS.md, from runs/ only
 ```
 
 `N=1` runs one task at a time (each SWE-rebench task container wants 8 GB of memory).
@@ -48,6 +48,8 @@ python3 scripts/results.py --heldout HELDOUT.md        # the RESULTS.md table, f
 | A | Pi pinned to `anthropic/claude-opus-5-5` (the strongest model), no plugin |
 | B | Pi pinned to `anthropic/claude-haiku-5-5` (the cheapest model), no plugin |
 | Best | Pi with this plugin, model `copperline/router` |
+
+The results are in `RESULTS.md`, and the recommendation to Copperline is in `MEMO.md`.
 
 ## Where things are
 
