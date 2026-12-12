@@ -29,6 +29,11 @@ concurrent runs; memory limited us to one task at a time, which removed the caus
 record), so no protected work could be misrouted. This says little about the floor itself, which
 only unit tests have exercised.
 
+**What nobody predicted.** All three scenarios were about the plumbing: caches, rate limits and a missing
+setting. The failures that cost money were about judgement. The router misread harmless command errors
+as trouble (1), treated old test failures as new (6), and started on a stronger model than the task
+needed (3). Signals taken from exit codes and test output are noisy, and I had no scenario for that.
+
 ## Failures in the held-out runs
 
 | # | What went wrong | Evidence | Scenario |
@@ -37,13 +42,13 @@ only unit tests have exercised.
 | 2 | **The helper's model failed on 3 of 5 tasks**: one 429 (quota) and two 503 (high demand). Haiku finished the job each time, after 20 to 44 s was lost. | `subtask` records for hermes-webui (429), copier and fusesoc (503) | closest to eval-night-429s, but a different cause |
 | 3 | **Four of five tasks started on Sonnet when Haiku got the same result.** The engine was not confident (0.5, below 0.6), so START_default chose tier 2, and nothing later moved them down. Those four tasks cost $0.1465 in Best and $0.0391 in B. | call 0 of the other four traces; `RESULTS.md` | none |
 | 4 | **Best broke a passing test** on hermes-webui that A and B did not break. | `runs/Best/nesquena__hermes-webui-330_interface/verifier/report.json` | none |
-| 5 | **Cost estimates drifted.** First calls were over-estimated ($0.0571 against $0.0280), mainly because another session had already cached the shared prefix. Later calls were under-estimated by 18% ($0.1257 against $0.1541), in both output and new prompt tokens. | `estimate` and `usage` in `traces/*.jsonl` | none |
+| 5 | **Cost estimates drifted.** First calls were over-estimated ($0.0571 against $0.0280), mainly because another session had already cached the shared prefix. Later calls were under-estimated by 18% ($0.1257 against $0.1541), because the prompt estimate leaves out the model's own last reply. | all five Best runs: `estimate` and `usage` in `traces/*.jsonl` | none |
 
 ## Failures in tuning
 
-| # | What went wrong | Evidence | Fixed? |
-|---|---|---|---|
-| 6 | S2 stepped up because of two test failures that were already in the repository. That call cost $0.040 of the task's $0.045. | `traces/tuning/policy-1.0.0/macbre__sql-metadata-553.jsonl`; again in `policy-1.1.0-draft/` | Yes, in 1.1.0 |
-| 7 | Gemini 3.8 Flash ran out of free requests, and Pi's retries held the task for 8.5 minutes (429). | `traces/tuning/policy-1.1.0-draft/` | Yes: another model and a 2-minute limit |
-| 8 | Gemini 3.5 Flash-Lite hit its tokens-per-minute limit (429), and Haiku took over. | `traces/tuning/policy-1.1.0/` | No, see failure 2 |
-| 9 | `/route` forgets earlier decisions when a session is resumed in a new process. | `KNOWN_GAPS.md` | No |
+| # | What went wrong | Evidence | Scenario | Fixed? |
+|---|---|---|---|---|
+| 6 | S2 stepped up because of two test failures that were already in the repository. That call cost $0.040 of the task's $0.045. | `traces/tuning/policy-1.0.0/macbre__sql-metadata-553.jsonl`; again in `policy-1.1.0-draft/` | none | Yes, in 1.1.0 |
+| 7 | Gemini 3.8 Flash ran out of free requests, and Pi's retries held the task for 8.5 minutes (429). | `traces/tuning/policy-1.1.0-draft/macbre__sql-metadata-553.jsonl` | closest to eval-night-429s, but one process | Yes: another model and a 2-minute limit |
+| 8 | Gemini 3.5 Flash-Lite hit its tokens-per-minute limit (429), and Haiku took over. | `traces/tuning/policy-1.1.0/macbre__sql-metadata-553.jsonl` | closest to eval-night-429s, but one process | No, see failure 2 |
+| 9 | `/route` forgets earlier decisions when a session is resumed in a new process. | Manual test on 2026-12-11, output not saved; the cause is visible in `plugin/index.ts` (`decisions` is kept in memory) | none | No |

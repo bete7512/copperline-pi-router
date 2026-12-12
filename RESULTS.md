@@ -24,7 +24,8 @@ Per task: result, cost paid, wall-clock seconds, LLM calls of the main agent.
 
 "Cost paid" counts Gemini calls as $0 because they ran on the free tier. "At list price" charges them
 at Google's list price. Best's cost includes its start-of-task helper. Cache hit, seconds per call,
-LLM calls and switches are for the main agent only.
+LLM calls and switches are for the main agent only; with the helpers included, Best's cache hit rate is
+0.756. Split columns may differ from the cost per pass by $0.0001 because of rounding.
 
 ## What the numbers say
 
@@ -39,9 +40,31 @@ LLM calls and switches are for the main agent only.
 - **It broke a test that A and B kept passing.** On `nesquena__hermes-webui-330_interface`, Best fixed 3 of
   the 4 target tests (A fixed 1, B fixed 0) but broke `test_skip_env_unset_leaves_default_false`. All three
   configurations failed the task.
-- **Lower cache hit rate**: 0.860 against 0.922.
+- **Lower cache hit rate**: 0.860 against 0.922 (0.756 with the helpers).
 - **Slightly slower calls**: a median of 3.4 s against 3.2 s.
 - **Slower on one task**: 165 s against 63 s on `nesquena__hermes-webui-330_interface`.
+
+## How large a drop could we have missed?
+
+A large one. On none of the five tasks did A pass and Best fail. With only five tasks, that could still
+happen if Best failed where A passes on as many as **45%** of tasks (one-sided 95% upper limit,
+1 - 0.05^(1/5)). These runs cannot show that routing keeps quality.
+
+## Estimates against reported usage
+
+Every Best call was priced before it was sent. These are the 41 main-agent calls in `traces/*.jsonl`
+(`estimate` against `usage.usd`).
+
+| Calls | Estimated $ | Reported $ | Why they differ |
+|---|---|---|---|
+| First call of each task (5) | 0.0571 | 0.0280 | Three tasks read 2,537 tokens that an earlier session had cached. The plugin sees only its own session, so it expected none. |
+| The switch (1) | 0.0838 | 0.0769 | Pi dropped Haiku's thinking, so the prompt was smaller than expected (27,681 tokens against 31,157). |
+| Later calls (35) | 0.1257 | 0.1541 | The prompt estimate leaves out the model's own last reply. Adding it cuts the median prompt error from 345 tokens to 51. Replies were also longer than the running average. |
+| **All (41)** | **0.2666** | **0.2590** | |
+
+The total is within 3%, but only because the errors cancel out. **When a switch pays:** stepping down to Haiku
+pays at once; Opus to Sonnet takes 6 calls to pay back at a 30,000-token prompt (`DESIGN.md`); stepping
+up never pays in money. The one held-out switch cost $0.0769, against an estimated $0.0006 to stay.
 
 ## How to read the saving
 

@@ -6,7 +6,8 @@ Every limit we know of, with the evidence for it. Gaps that apply to the held-ou
 ## Evidence and results
 
 - **Small sample.** There are 5 held-out tasks and 1 trial per task per configuration. A difference of
-  one task is 20 points of pass rate, and there is no estimate of run-to-run variance.
+  one task is 20 points of pass rate, and there is no estimate of run-to-run variance. Best could fail
+  where A passes on up to 45% of tasks and these runs could still miss it (`RESULTS.md`).
 - **Best gets more than routing.** Best also runs the start-of-task scout (ST0), and its agent has the
   `subtask` tool. A and B have neither, so a difference between Best and A is not caused by model
   choice alone. Best made 41 main-agent calls and A made 78, and we never ran the router without the
@@ -19,6 +20,8 @@ Every limit we know of, with the evidence for it. Gaps that apply to the held-ou
   memory. It is not in `runs/`. A was rerun from the start on all five tasks.
 - **Sub-task cost: list price vs what was paid.** Gemini runs on Google's free tier, so it cost $0. RESULTS.md
   shows both. Receipts and the cost ceiling (C1) use list prices, so a receipt reads higher than the bill.
+- **Gemini is cheaper only while it is free.** At list price it costs more per token than Haiku, and the five
+  helpers' Gemini calls come to $0.0752. On a paid key, Haiku would be the cheaper helper.
 - **The free tier is unreliable.** Gemini failed on 3 of 5 held-out tasks (one 429, two 503) and Haiku took over.
   In tuning it hit a limit of 20 requests a day (3.8 Flash) and 250,000 input tokens a minute (3.5 Flash-Lite).
 - **Free-tier data use.** Google may use free-tier prompts to improve its models. That is acceptable
@@ -40,8 +43,8 @@ Every limit we know of, with the evidence for it. Gaps that apply to the held-ou
   prefix, for example in parallel runs on one repository.
 - **A switch drops the old model's thinking, and the estimator ignores it.** At the one held-out switch it
   expected 31,157 prompt tokens and the provider reported 27,681.
-- **Later calls are under-estimated by 18%** ($0.1257 against $0.1541 over 35 held-out calls). Output and new
-  prompt tokens both grew faster than their running averages.
+- **Later calls are under-estimated by 18%** ($0.1257 against $0.1541 over 35 held-out calls). `estimatePrompt()`
+  leaves out the model's own last reply. Adding it would cut the median prompt error from 345 tokens to 51.
 - **One held-out switch is the whole sample** for switch economics. N1, T1, N2, N3, C1 and D1 did not act in
   the held-out runs. N2 and D1 acted in tuning. N1, T1, N3 and C1 are shown only by unit tests.
 - **`min_cacheable_tokens: 1024` is assumed, not measured.** Our smallest measured cached prompt was
@@ -54,6 +57,16 @@ Every limit we know of, with the evidence for it. Gaps that apply to the held-ou
 
 ## Policy and engines
 
+- **Floors have two holes.** Compaction summaries go to the cheapest model even when a floor applies: in
+  `decide()`, X1 returns before F1. Helpers ignore the main session's floor: `runSubtask()` checks only the
+  helper's own spec. So a helper can read files in `payments/` on Gemini or Haiku. Neither happened in our
+  runs. Both must be fixed before use on sensitive code.
+- **Effort is not routed.** The brief asks the plugin to choose a model and a reasoning effort. Ours leaves
+  Pi's thinking level alone (E1), and the engines always answer `effort: "default"`.
+- **Limits are per session, not per job.** Signals, the cost ceiling and the switch count do not restart when an
+  engineer starts a second job in the same Pi session, and the helper runs only for the first one.
+- **The helper's limits are only requests.** It is asked to use at most 6 tool calls, but one made 17 LLM calls
+  (hermes-webui). The `subtask` tool's description also says it can run tests, which it cannot: it is read-only.
 - **S1 mistakes harmless commands for failures.** It counts every non-zero exit code, including a `grep` with
   no match. This caused the only held-out switch (`FAILURES.md`, failure 1). The fix would be to ignore
   search commands that find nothing. We did not change the policy after seeing held-out results.
@@ -82,6 +95,8 @@ Every limit we know of, with the evidence for it. Gaps that apply to the held-ou
 
 ## Explanation
 
+- **The on-screen receipt leaves out the model mix.** It shows calls, cost, cache hit rate, switches and the
+  labelled estimate. The mix is in the saved file (`receipt-*.json`, `model_mix`).
 - **`/route` remembers only the current process.** It lists decisions kept in memory. After
   `pi --continue` in a new process it says "No routing decisions yet", even though the decision
   records are on disk (seen while testing, 2026-12-11).
@@ -90,6 +105,8 @@ Every limit we know of, with the evidence for it. Gaps that apply to the held-ou
 
 ## Setup
 
+- **PREDICTIONS.md was written before it was committed here.** Its text gives the interim deadline (9 December).
+  This repository's commit is from 11 December, 21:09 UTC, still before the first held-out run (21:31 UTC).
 - **Gemini 3.8 Flash was dropped** after it ran out of quota (20 requests a day). The sub-task model is
   now Gemini 3.5 Flash-Lite, a weaker model.
 - **OpenAI models are not in the pool** (no credits on the OpenRouter key). The pool has two

@@ -26,8 +26,9 @@ We ran five real GitHub bugs once each. Each repository's own tests decided whet
 - **What went wrong:** the router moved to a stronger model once, and it was a false alarm. It mistook
   harmless failed commands for a stuck agent, and that one step was 29% of its total bill.
 
-Five bugs are too few to say that quality is equal. They are enough to show that a router should be
-compared with the cheapest model as well as the most expensive one. Ask any vendor for that comparison.
+Five bugs are too few to say that quality is equal: the router could fail where Opus succeeds on up to
+45% of bugs and still look like this. They are enough to show that a router should be compared with the
+cheapest model too. Ask any vendor for that comparison.
 
 ## The pilot
 
@@ -38,11 +39,11 @@ suitable for private code.
 
 ## What an engineer will see
 
-- **Nothing switches silently.** `/route` lists the last five decisions, with the reason and the cost of each.
+- **Every choice can be checked.** `/route` lists the last five decisions, with the reason and the cost of each.
 - **A receipt** at the end of each task shows the cost and an estimate for the strongest model alone.
-- **Sensitive folders are protected.** Work in `payments/`, `auth/` and `billing/` goes to the strongest
-  model, whatever the router's advice. We tested this rule in code, but none of the five bugs touched
-  such a folder.
+- **Sensitive folders are only partly protected.** The main agent moves to the strongest model once it touches
+  `payments/`, `auth/` or `billing/`. The small helper and automatic summaries do not yet follow that
+  rule, so keep the router off for that code until they do.
 
 ## How to turn it off
 

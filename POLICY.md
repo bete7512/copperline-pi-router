@@ -6,7 +6,7 @@ This is the plain-words version of [`policy/policy.yaml`](policy/policy.yaml). T
 
 - An **engine** gives advice: "use tier 2, confidence 0.7". The default engine (`rules`) uses no AI. A second engine (`llm`) asks a cheap model. The engine is chosen by one line (`engine:`) and changing it does not change any rule below.
 - The **policy** decides, using the rules on this page. Engine advice is used only when its confidence is at least **0.6**.
-- **Floors are applied last.** Nothing an engine says, and nothing written in a task, can put work below its floor.
+- **Floors are applied last.** Nothing an engine says, and nothing written in a task, can put the main agent's work below its floor. Two kinds of side work are not covered yet: see "Minimum tiers" below.
 
 ## Models we may use
 
@@ -20,6 +20,8 @@ This is the plain-words version of [`policy/policy.yaml`](policy/policy.yaml). T
 If Gemini fails, is rate-limited or takes longer than 2 minutes, sub-tasks use Haiku instead. A helper is asked to use at most 6 tool calls. Helpers can only read and search files (`read`, `grep`, `find`, `ls`): they cannot run commands or change anything.
 
 ## Limits
+
+A "task" here means one Pi session: limits and counts do not restart if an engineer begins a second job in the same session.
 
 - **Cost ceiling: $3.00 per task.** Once a task has spent this much (at list prices), the router never moves it to a stronger model (rule **C1**).
 - **Latency target: 40 seconds per call** (median of the last 5 calls). Slower than that counts as a reason to step down (rule **L1**).
@@ -35,6 +37,8 @@ A floor applies as soon as the task text or any file the agent reads, edits or r
 | `billing/` | 3 (Opus) |
 | `security/` | 2 (Sonnet) |
 
+**Not covered yet:** compaction summaries go to the cheapest model even when a floor applies (X1), and a helper follows a floor only if its own spec names a protected folder. A helper can therefore read protected files on a cheap model. Both must be fixed before this is used on payments code.
+
 If the policy file is missing a floor value, or a field was renamed, **the router refuses to start**. It never guesses a default.
 
 ## The first call
@@ -47,7 +51,7 @@ If the policy file is missing a floor value, or a field was renamed, **the route
 
 | Rule | Plain words |
 |---|---|
-| **S1** | 3 shell commands failed within the last 6 calls |
+| **S1** | 3 shell commands ended with an error code within the last 6 calls. This includes harmless ones, such as a search that finds nothing |
 | **S2** | after an edit, two test runs failed **without progress**: more failures than the lowest number seen so far, and no improvement on the run before. Failures that were in the repository from the start never count |
 | **S3** | the same file was edited 4 times |
 | **S4** | 15 calls in a row without a successful edit or a passing test run |
@@ -91,7 +95,7 @@ A floor (F1) overrides N2, N3 and C1: sensitive work always moves up to its floo
 
 - Every decision is written as one line in the trace, with the rule id and the cost of staying vs switching.
 - `/route` explains the last five decisions in plain words.
-- At the end of each task a receipt shows the model mix, the cost, the cache hit rate and an **estimate** of what the same calls would have cost on Opus alone.
+- At the end of each task a receipt shows the cost, the cache hit rate and an **estimate** of what the same calls would have cost on Opus alone. The saved receipt file also lists the model mix.
 - `/route off` (or `COPPERLINE_ROUTING=off`) turns routing off: Pi is pinned to Opus 5.5. `/route on` turns it back on.
 
 ## Changing this policy
@@ -104,3 +108,5 @@ Edit `policy/policy.yaml`, raise `version`, run `make test`, and check the chang
 |---|---|---|
 | 1.1.0 | S2 counts only failing test runs above the lowest failure count seen, with no progress. Sub-task model Gemini 3.8 Flash replaced by 3.5 Flash-Lite (free tier: 20 requests a day for 3.8 Flash, used up by one tuning scout, `traces/tuning/policy-1.1.0-draft/`; 429 after 8.5 minutes of retries); 2-minute limit before the fallback. Added ST0 (the start-of-task helper). Helpers are read-only. | Tuning run `traces/tuning/policy-1.0.0/macbre__sql-metadata-553.jsonl`: two failures that were already in the repository triggered S2 on the last call. That call cost $0.040 of the task's $0.045. In tuning the agent never asked for a sub-task, so level-2 routing had no evidence. |
 | 1.0.0 | First version. | — |
+
+After the held-out runs, the wording of this page was corrected to state the two floor exceptions, what S1 counts, where the model mix appears and what "task" means. No rule, value or code changed, so the version is still 1.1.0.
