@@ -1,0 +1,139 @@
+{
+    "schema_version": 1,
+    "id": "9db5bc5d-1102-4918-a817-ba885e66b14d",
+    "task_name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+    "trial_name": "pyinfra-dev__pyinfra-1679_interf__FJbKFYm",
+    "trial_uri": "file://./jobs/heldout-Best/pyinfra-dev__pyinfra-1679_interf__FJbKFYm",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "pyinfra-dev__pyinfra-1679_interface",
+        "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "2a4a48d37133860ecbd3d6c907d526b0f308b73a72bfee561407ba170ecf6241",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+            "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "pyinfra-dev__pyinfra-1679_interf__FJbKFYm",
+        "trials_dir": "jobs/heldout-Best",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.copperline_pi:CopperlinePi",
+            "import_path": null,
+            "model_name": "anthropic/claude-opus-5-5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "5f69b9ab-27f8-4852-972e-ddda7e2f59ee",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "copperline-pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "claude-opus-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 21121,
+        "n_cache_tokens": 17318,
+        "n_output_tokens": 1349,
+        "cost_usd": 0.024724299999999998,
+        "model_usage": {
+            "copperline/router": {
+                "n_input_tokens": 21121,
+                "n_cache_tokens": 17318,
+                "n_output_tokens": 1349,
+                "cost_usd": 0.024724299999999998
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T10:58:36.387989Z",
+    "finished_at": "2026-12-12T11:01:17.768227Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T10:58:36.399686Z",
+        "finished_at": "2026-12-12T10:58:38.003022Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T10:58:38.003047Z",
+        "finished_at": "2026-12-12T11:00:11.482663Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T11:00:11.482924Z",
+        "finished_at": "2026-12-12T11:01:03.741388Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T11:01:04.164937Z",
+        "finished_at": "2026-12-12T11:01:06.470664Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

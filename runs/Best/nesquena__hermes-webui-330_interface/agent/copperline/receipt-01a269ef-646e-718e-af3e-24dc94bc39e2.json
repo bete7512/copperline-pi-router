@@ -1,0 +1,39 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.1.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "nesquena__hermes-webui-330_inter__XwEBdxY",
+  "llm_calls": 22,
+  "switches": 1,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-haiku-5-5": {
+      "calls": 19,
+      "usd": 0.012076,
+      "input": 40,
+      "output": 8790,
+      "cacheRead": 379179,
+      "cacheWrite": 31082
+    },
+    "anthropic/claude-sonnet-5-5": {
+      "calls": 3,
+      "usd": 0.103585,
+      "input": 6,
+      "output": 2316,
+      "cacheRead": 56481,
+      "cacheWrite": 29906
+    }
+  },
+  "cost_usd": 0.140218,
+  "cost_main_loop_usd": 0.115661,
+  "engine_usd": 0,
+  "subtask_usd_list": 0.024557,
+  "subtask_usd_paid": 0.003394,
+  "pi_reported_usd": 0.115661,
+  "cache_hit_rate": 0.8771,
+  "estimated_cost_if_pinned_usd": 0.481352,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}

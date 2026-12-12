@@ -1,0 +1,31 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.1.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "olofk__fusesoc-776_interface__U5VgAVZ",
+  "llm_calls": 4,
+  "switches": 0,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-sonnet-5-5": {
+      "calls": 4,
+      "usd": 0.025873,
+      "input": 10,
+      "output": 1330,
+      "cacheRead": 18852,
+      "cacheWrite": 4267
+    }
+  },
+  "cost_usd": 0.041174,
+  "cost_main_loop_usd": 0.025873,
+  "engine_usd": 0,
+  "subtask_usd_list": 0.015302,
+  "subtask_usd_paid": 0.001536,
+  "pi_reported_usd": 0.025873,
+  "cache_hit_rate": 0.8151,
+  "estimated_cost_if_pinned_usd": 0.063895,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}

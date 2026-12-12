@@ -1,0 +1,31 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.1.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "sigma67__ytmusicapi-909_interfac__cQiEHWk",
+  "llm_calls": 6,
+  "switches": 0,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-sonnet-5-5": {
+      "calls": 6,
+      "usd": 0.058336,
+      "input": 14,
+      "output": 2388,
+      "cacheRead": 49549,
+      "cacheWrite": 11789
+    }
+  },
+  "cost_usd": 0.07373,
+  "cost_main_loop_usd": 0.058335,
+  "engine_usd": 0,
+  "subtask_usd_list": 0.015395,
+  "subtask_usd_paid": 0,
+  "pi_reported_usd": 0.058335,
+  "cache_hit_rate": 0.8076,
+  "estimated_cost_if_pinned_usd": 0.128805,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}

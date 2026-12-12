@@ -1,0 +1,31 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.1.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "pyinfra-dev__pyinfra-1679_interf__FJbKFYm",
+  "llm_calls": 4,
+  "switches": 0,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-sonnet-5-5": {
+      "calls": 4,
+      "usd": 0.024725,
+      "input": 10,
+      "output": 1349,
+      "cacheRead": 17318,
+      "cacheWrite": 3793
+    }
+  },
+  "cost_usd": 0.039761,
+  "cost_main_loop_usd": 0.024724,
+  "engine_usd": 0,
+  "subtask_usd_list": 0.015037,
+  "subtask_usd_paid": 0,
+  "pi_reported_usd": 0.024724,
+  "cache_hit_rate": 0.8199,
+  "estimated_cost_if_pinned_usd": 0.061598,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}

@@ -1,0 +1,31 @@
+{
+  "type": "receipt",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.1.0",
+  "engine": "rules",
+  "routing": "on",
+  "task_id": "copier-org__copier-2646__iPeswHA",
+  "llm_calls": 5,
+  "switches": 0,
+  "compactions": 0,
+  "provider_429s": 0,
+  "model_mix": {
+    "anthropic/claude-sonnet-5-5": {
+      "calls": 5,
+      "usd": 0.034418,
+      "input": 12,
+      "output": 1249,
+      "cacheRead": 23158,
+      "cacheWrite": 7835
+    }
+  },
+  "cost_usd": 0.046026,
+  "cost_main_loop_usd": 0.034417,
+  "engine_usd": 0,
+  "subtask_usd_list": 0.011609,
+  "subtask_usd_paid": 0.001729,
+  "pi_reported_usd": 0.034417,
+  "cache_hit_rate": 0.7469,
+  "estimated_cost_if_pinned_usd": 0.068799,
+  "estimated_cost_if_pinned_label": "ESTIMATE: the same calls priced on anthropic/claude-opus-5-5 with a warm cache carried over; sub-tasks not included"
+}

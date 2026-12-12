@@ -1,0 +1,139 @@
+{
+    "schema_version": 1,
+    "id": "b0111667-72e1-4e79-9b49-7e71871d7395",
+    "task_name": "swe-rebench/olofk__fusesoc-776_interface",
+    "trial_name": "olofk__fusesoc-776_interface__U5VgAVZ",
+    "trial_uri": "file://./jobs/heldout-Best/olofk__fusesoc-776_interface__U5VgAVZ",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "olofk__fusesoc-776_interface",
+        "ref": "sha256:c64b5018a138b7941daa22bc0b1156ee62fb5d0d6f0ca3ed8581759f5d9007f2"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "62fd9c4efc2c3c01c38d0979f9adb8bede0d9e3dc71062e894c2938b39ad8833",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/olofk__fusesoc-776_interface",
+            "ref": "sha256:c64b5018a138b7941daa22bc0b1156ee62fb5d0d6f0ca3ed8581759f5d9007f2",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "olofk__fusesoc-776_interface__U5VgAVZ",
+        "trials_dir": "jobs/heldout-Best",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.copperline_pi:CopperlinePi",
+            "import_path": null,
+            "model_name": "anthropic/claude-opus-5-5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "5f69b9ab-27f8-4852-972e-ddda7e2f59ee",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "copperline-pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "claude-opus-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 23129,
+        "n_cache_tokens": 18852,
+        "n_output_tokens": 1330,
+        "cost_usd": 0.0258727,
+        "model_usage": {
+            "copperline/router": {
+                "n_input_tokens": 23129,
+                "n_cache_tokens": 18852,
+                "n_output_tokens": 1330,
+                "cost_usd": 0.025872700000000002
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T10:55:26.460890Z",
+    "finished_at": "2026-12-12T10:58:36.364401Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T10:55:26.468159Z",
+        "finished_at": "2026-12-12T10:55:28.087332Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T10:55:28.087363Z",
+        "finished_at": "2026-12-12T10:57:18.682109Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T10:57:18.682391Z",
+        "finished_at": "2026-12-12T10:58:15.228088Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T10:58:15.656880Z",
+        "finished_at": "2026-12-12T10:58:25.072268Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}
